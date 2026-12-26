@@ -7,11 +7,7 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Tasbeeh',
-      theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
-      home: const Tasbeeh(),
-    );
+    return const MaterialApp(title: 'Tasbeeh', home: Tasbeeh());
   }
 }
 
@@ -24,44 +20,98 @@ class Tasbeeh extends StatefulWidget {
 class _TasbeehState extends State<Tasbeeh> {
   int count = 0;
   int index = 0;
+  int total = 0;
+  bool big = false;
   final List<String> zikr = ['SubhanAllah', 'Alhamdulillah', 'Allahu Akbar'];
+  final List<String> arabic = ['سُبْحَانَ ٱللَّٰهِ', 'ٱلْحَمْدُ لِلَّٰهِ', 'ٱللَّٰهُ أَكْبَرُ'];
 
   void tap() {
+    HapticFeedback.lightImpact();
     setState(() {
+      big = true;
       count++;
+      total++;
       if (count >= 33) {
         HapticFeedback.vibrate();
         count = 0;
         index = (index + 1) % zikr.length;
       }
     });
+    Future.delayed(const Duration(milliseconds: 120), () {
+      if (mounted) setState(() => big = false);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tasbeeh'), backgroundColor: Colors.green, foregroundColor: Colors.white),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(zikr[index], style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.green)),
-            Text('$count / 33', style: const TextStyle(fontSize: 60)),
-            const SizedBox(height: 30),
-            SizedBox(
-              width: 180, height: 180,
-              child: ElevatedButton(
-                onPressed: tap,
-                style: ElevatedButton.styleFrom(shape: const CircleBorder(), backgroundColor: Colors.green, foregroundColor: Colors.white),
-                child: const Text('Tap', style: TextStyle(fontSize: 28)),
-              ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF06281D), Color(0xFF000000)],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('☪', style: TextStyle(fontSize: 44, color: Color(0xFFD4AF37))),
+                const Text('Tasbeeh', style: TextStyle(fontSize: 30, color: Colors.white, fontWeight: FontWeight.bold)),
+                Text('Total: $total', style: const TextStyle(fontSize: 16, color: Color(0xFFD4AF37))),
+                const SizedBox(height: 24),
+                Text(arabic[index], style: const TextStyle(fontSize: 42, color: Color(0xFFD4AF37), fontWeight: FontWeight.bold)),
+                Text(zikr[index], style: const TextStyle(fontSize: 24, color: Colors.white)),
+                const SizedBox(height: 28),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      width: 240, height: 240,
+                      child: CircularProgressIndicator(
+                        value: count / 33,
+                        strokeWidth: 10,
+                        backgroundColor: Colors.white12,
+                        color: const Color(0xFFD4AF37),
+                      ),
+                    ),
+                    AnimatedScale(
+                      scale: big ? 1.08 : 1.0,
+                      duration: const Duration(milliseconds: 120),
+                      child: GestureDetector(
+                        onTap: tap,
+                        child: Container(
+                          width: 200, height: 200,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const RadialGradient(colors: [Color(0xFF1B7A4D), Color(0xFF06281D)]),
+                            border: Border.all(color: const Color(0xFFD4AF37), width: 3),
+                            boxShadow: const [BoxShadow(color: Color(0xFFD4AF37), blurRadius: 25)],
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('$count', style: const TextStyle(fontSize: 64, color: Colors.white, fontWeight: FontWeight.bold)),
+                                const Text('/ 33', style: TextStyle(fontSize: 18, color: Color(0xFFD4AF37))),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                TextButton(
+                  onPressed: () => setState(() { count = 0; index = 0; total = 0; }),
+                  child: const Text('Reset', style: TextStyle(color: Colors.white70, fontSize: 18)),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            TextButton(
-              onPressed: () => setState(() { count = 0; index = 0; }),
-              child: const Text('Reset'),
-            ),
-          ],
+          ),
         ),
       ),
     );
